@@ -2,8 +2,8 @@ import { ShoppingBag, Truck, Shield, Star } from "lucide-react";
 import { motion } from "framer-motion";
 
 const features = [
-  { icon: ShoppingBag, title: "Wide Selection", desc: "1000+ curated products" },
-  { icon: Truck, title: "Fast Delivery", desc: "2-5 day shipping" },
+  { icon: ShoppingBag, title: "Wide Selection", desc: "100+ curated products" },
+  { icon: Truck, title: "Fast Delivery", desc: "1-2 day shipping" },
   { icon: Shield, title: "Secure Checkout", desc: "SSL encrypted" },
   { icon: Star, title: "Top Quality", desc: "Verified reviews" },
 ];

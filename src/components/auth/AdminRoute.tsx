@@ -1,37 +1,34 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+
+const ADMIN_EMAILS = [
+  "rufus090400@gmail.com",
+  "rufus090420@gmail.com",
+];
 
 export function AdminRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      return;
-    }
-    supabase
-      .rpc("has_role", { _user_id: user.id, _role: "admin" })
-      .then(({ data }) => setIsAdmin(!!data));
-  }, [user]);
-
-  if (loading || isAdmin === null) {
+  // ⏳ Wait for auth
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+        <p>Loading...</p>
       </div>
     );
   }
 
+  // ❌ Not logged in
   if (!user) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
-  if (!isAdmin) {
+  // ❌ Not admin
+  if (!ADMIN_EMAILS.includes(user.email || "")) {
     return <Navigate to="/" replace />;
   }
 
+  // ✅ Admin allowed
   return <>{children}</>;
-}
+};
