@@ -137,7 +137,7 @@ export default function HeroBanner() {
 
               {/* Heading */}
               <h1 className="mt-2 leading-tight font-bold">
-                <span className="block text-xl sm:text-3xl md:text-4xl lg:text-6xl text-white">
+                <span className="block text-xl sm:text-3xl md:text-4xl lg:text-6xl text-black">
                   {slide.headline}
                 </span>
 
