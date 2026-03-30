@@ -18,48 +18,74 @@ export default function Register() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!fullName || !email || !password) {
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!fullName || !cleanEmail || !password) {
       toast.error("All fields are required");
       return;
     }
 
-    if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+    if (password.length < 4) {
+      toast.error("Password must be at least 4 characters");
       return;
     }
 
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
+      // ✅ Register
+      const { error: signUpError } = await supabase.auth.signUp({
+        email: cleanEmail,
         password,
         options: {
           data: {
             full_name: fullName,
           },
-          emailRedirectTo: `${window.location.origin}/login`,
         },
       });
 
-      if (error) {
-        toast.error(error.message);
-      } else {
-        toast.success("Account created! Check your email to verify.");
-        navigate("/login");
+      if (signUpError) {
+        toast.error(signUpError.message);
+        setLoading(false);
+        return;
       }
-    } catch (err) {
+
+      // ✅ Auto Login
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+
+      if (loginError) {
+        toast.error(loginError.message);
+      } else {
+        toast.success("Account created & logged in!");
+        navigate("/");
+      }
+
+    } catch {
       toast.error("Something went wrong");
     }
 
     setLoading(false);
   };
 
+  // ✅ Google Login
+  const handleGoogleLogin = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+    });
+
+    if (error) toast.error(error.message);
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader>
-          <CardTitle className="text-center text-2xl">Create Account</CardTitle>
+          <CardTitle className="text-center text-2xl">
+            Create Account
+          </CardTitle>
         </CardHeader>
 
         <form onSubmit={handleRegister}>
@@ -78,7 +104,7 @@ export default function Register() {
               <Label>Email</Label>
               <Input
                 type="email"
-                placeholder="you@example.com"
+                placeholder="you@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -88,7 +114,7 @@ export default function Register() {
               <Label>Password</Label>
               <Input
                 type="password"
-                placeholder="••••••••"
+                placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -99,6 +125,16 @@ export default function Register() {
           <CardFooter className="flex flex-col gap-3">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Creating..." : "Register"}
+            </Button>
+
+            {/* ✅ Google Button */}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleGoogleLogin}
+            >
+              Continue with Google
             </Button>
 
             <p className="text-sm text-center">
@@ -112,4 +148,4 @@ export default function Register() {
       </Card>
     </div>
   );
-};
+}
